@@ -10,7 +10,7 @@ export default async function catalog(r: Request) {
     }).getWithMetadata("catalog", { type: "json" });
     return reply({
       admin,
-      data: entry ? validate(entry.data) : { phone: "", products: [] },
+      data: entry ? validate(entry.data) : validate({ phone: "", products: [] }),
       version: entry?.etag || "",
     });
   }
