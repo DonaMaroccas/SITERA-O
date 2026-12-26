@@ -9,8 +9,7 @@ export const picture = (key: string) =>
   key.startsWith("data:")
     ? key
     : pictures["./photos/" + key + ".webp"] ||
-      "/api/image?key=" +
-        encodeURIComponent(key);
+      "/api/image?key=" + encodeURIComponent(key);
 export function Photo({ item }: { item: Product }) {
   return item.photo ? (
     <img alt={item.name} src={picture(item.photo)} loading="lazy" />
@@ -18,7 +17,13 @@ export function Photo({ item }: { item: Product }) {
     <PawPrint size={64} color="#c3a9ea" />
   );
 }
-export function Brand() {
+export function Brand({ logo }: { logo?: string }) {
+  if (logo)
+    return (
+      <a className="brand" href={import.meta.env.BASE_URL}>
+        <img className="shoplogo" src={logo} alt="Mercado 2 Pets" />
+      </a>
+    );
   return (
     <a
       className="brand"
@@ -103,7 +108,9 @@ export function Quantity({
   return (
     <div className={"counter " + (compact ? "compact" : "")}>
       <button
-        aria-label={qty <= (bulk ? 10 : 1) ? "Remover " + p.name : "Diminuir " + p.name}
+        aria-label={
+          qty <= (bulk ? 10 : 1) ? "Remover " + p.name : "Diminuir " + p.name
+        }
         onClick={() => change(qty - (bulk ? 10 : 1))}
       >
         {qty <= (bulk ? 10 : 1) ? <Trash2 size={16} /> : <Minus size={18} />}

@@ -1,4 +1,4 @@
-import type { Product, Catalog } from "./catalog";
+import { FOREVER, type Product, type Catalog } from "./catalog";
 const product = (
   photo: number,
   brand: string,
@@ -25,7 +25,12 @@ const product = (
 });
 export const example: Catalog = {
   phone: "",
-  sachetPromotion: { enabled: true, fourPrice: 1000, fivePrice: 1200 },
+  kits:[{id:"k-felino",name:"Dupla felina",price:7200,items:{"p-1":1,"p-4":2}}],
+  promotions: [
+    { id:"pr-s4", productId:"saches", units:4, value:1000 },
+    { id:"pr-s5", productId:"saches", units:5, value:1200 },
+    { id:"pr-mimo", productId:"p-mimocat", units:5, value:2750 },
+  ].map(o => ({...o,name:"",type:"price" as const,start:0,end:FOREVER})),
   coupons: [],
   customCategories: [],
   hiddenCategories: [],
@@ -36,7 +41,10 @@ export const example: Catalog = {
   flavors: [],
   portes: [],
   ages: [],
-  stores: [],
+  stores: [
+    { id: "s-centro", name: "Centro (demo)", address: "Rua Exemplo, 100 — Centro" },
+    { id: "s-norte", name: "Zona Norte (demo)", address: "Rua Modelo, 200 — Zona Norte" },
+  ],
   googleMapsKey: "",
   deliveryCenter: null,
   deliveryRates: [],
@@ -152,14 +160,15 @@ export const example: Catalog = {
       "ambos",
       2490,
     ),
-    product(
-      8,
-      "",
-      "Antiparasitário para cães",
-      "1 unidade",
-      "farmacia",
-      "caes",
-      6490,
-    ),
+    {
+      ...product(8, "", "Antiparasitário para cães", "", "farmacia", "caes", 6490),
+      description: "Exemplo fictício de antiparasitário veterinário para cães, disponível em comprimido avulso ou caixa fechada.",
+      medicine: { group:"Antiparasitários",mode:"ambos", count:3, boxPrice:17990, ingredient:"", strength:"", form:"Comprimido", weight:"", care:"Consulte o veterinário antes de usar." },
+    },
+    {
+      ...product(3, "Mimocat", "Areia sanitária para gatos", "", "areias", "gatos", 650),
+      id: "p-mimocat",
+      photo: "",
+    },
   ],
 };

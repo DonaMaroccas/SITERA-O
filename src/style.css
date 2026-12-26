@@ -1817,7 +1817,7 @@ pre {
 }
 
 /* Dark violet storefront theme based on the supplied visual reference. */
-body:has(.store-head) {
+:where(html:not([data-theme=light])) body:has(.store-head) {
   --purple: #963cff;
   --ink: #f8f5ff;
   --gray: #aaa4b7;
@@ -1827,274 +1827,274 @@ body:has(.store-head) {
   background: #0c0b12;
   color: #f8f5ff;
 }
-body:has(.store-head) .store-head {
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head {
   background: #0c0b12ed;
   border-bottom-color: #242130;
   backdrop-filter: blur(16px);
 }
-body:has(.store-head) .store-head .brand { color: #f8f5ff; }
-body:has(.store-head) .store-head .brand b { color: #ffcf33; }
-body:has(.store-head) .store-head .brand b span { color: #f8f5ff; }
-body:has(.store-head) .store-head .searchbox {
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .brand { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .brand b { color: #ffcf33; }
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .brand b span { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .searchbox {
   background: #1c1926;
   border-color: #302a3d;
   color: #c28aff;
 }
-body:has(.store-head) .store-head .searchbox input { color: #f8f5ff; }
-body:has(.store-head) .store-head .searchbox:focus-within {
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .searchbox input { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .searchbox:focus-within {
   border-color: #963cff;
   box-shadow: 0 0 0 3px #963cff2b;
 }
-body:has(.store-head) .store-head .favs svg,
-body:has(.store-head) .store-head .cart svg { color: #bf83ff; }
-body:has(.store-head) main.wrap { color: #f8f5ff; }
-body:has(.store-head) .hero {
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .favs svg,
+:where(html:not([data-theme=light])) body:has(.store-head) .store-head .cart svg { color: #bf83ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) main.wrap { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .hero {
   border: 1px solid #6725b8;
   background: linear-gradient(112deg, #180d2b 0%, #42108a 56%, #751ee4 100%);
   box-shadow: 0 16px 50px #390b7622;
 }
-body:has(.store-head) .hero button {
+:where(html:not([data-theme=light])) body:has(.store-head) .hero button {
   background: #a13cff;
   color: white;
   border-radius: 999px;
 }
-body:has(.store-head) .categories button { color: #f5f1fb; }
-body:has(.store-head) .categories span {
+:where(html:not([data-theme=light])) body:has(.store-head) .categories button { color: #f5f1fb; }
+:where(html:not([data-theme=light])) body:has(.store-head) .categories span {
   background: #201b2a;
   border: 1px solid #332b43;
 }
-body:has(.store-head) .categories img { mix-blend-mode: normal; }
-body:has(.store-head) .categories button[aria-pressed="true"] span {
+:where(html:not([data-theme=light])) body:has(.store-head) .categories img { mix-blend-mode: normal; }
+:where(html:not([data-theme=light])) body:has(.store-head) .categories button[aria-pressed="true"] span {
   border-color: #ae55ff;
   box-shadow: 0 0 0 3px #933cff30;
 }
-body:has(.store-head) .facet-row select,
-body:has(.store-head) .sort {
+:where(html:not([data-theme=light])) body:has(.store-head) .facet-row select,
+:where(html:not([data-theme=light])) body:has(.store-head) .sort {
   color: #f4effb;
   background: #17151f;
   border-color: #332e40;
 }
-body:has(.store-head) select { color-scheme: dark; }
-body:has(.store-head) .sort select { color: #f8f5ff; }
-body:has(.store-head) .sort select option,
-body:has(.store-head) .facet-row select option {
+:where(html:not([data-theme=light])) body:has(.store-head) select { color-scheme: dark; }
+:where(html:not([data-theme=light])) body:has(.store-head) .sort select { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .sort select option,
+:where(html:not([data-theme=light])) body:has(.store-head) .facet-row select option {
   color: #f8f5ff;
   background: #17151f;
 }
-body:has(.store-head) .facet-row label { color: #b8b1c5; }
-body:has(.store-head) .section-top h2 { color: #f9f6ff; }
-body:has(.store-head) .section-top h2 svg:not(.lucide) { stroke: #a949ff; }
-body:has(.store-head) .card {
+:where(html:not([data-theme=light])) body:has(.store-head) .facet-row label { color: #b8b1c5; }
+:where(html:not([data-theme=light])) body:has(.store-head) .section-top h2 { color: #f9f6ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .section-top h2 svg:not(.lucide) { stroke: #a949ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .card {
   background: linear-gradient(155deg, #191722, #13121a);
   border-color: #302b3b;
   box-shadow: 0 8px 24px #00000020;
 }
-body:has(.store-head) .card:hover {
+:where(html:not([data-theme=light])) body:has(.store-head) .card:hover {
   border-color: #63329a;
   box-shadow: 0 10px 32px #00000055;
 }
-body:has(.store-head) .heart { color: #d6cce3; background: #1d1927; }
-body:has(.store-head) .heart:hover { color: #ff7caa; background: #302032; }
-body:has(.store-head) .badge { color: white; background: #922eff; }
-body:has(.store-head) .product h3 { color: #f8f5ff; }
-body:has(.store-head) .product span { color: #aaa4b7; }
-body:has(.store-head) .product-tags span {
+:where(html:not([data-theme=light])) body:has(.store-head) .heart { color: #d6cce3; background: #1d1927; }
+:where(html:not([data-theme=light])) body:has(.store-head) .heart:hover { color: #ff7caa; background: #302032; }
+:where(html:not([data-theme=light])) body:has(.store-head) .badge { color: white; background: #922eff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .product h3 { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .product span { color: #aaa4b7; }
+:where(html:not([data-theme=light])) body:has(.store-head) .product-tags span {
   color: #dfc5ff;
   background: #2a1d3d;
   border: 1px solid #3c2854;
 }
-body:has(.store-head) .price { color: #c56bff; }
-body:has(.store-head) .price del { color: #918a9d; }
-body:has(.store-head) .promo-note { color: #efcfff; }
-body:has(.store-head) .card .add,
-body:has(.store-head) .card .counter,
-body:has(.store-head) .float-cart {
+:where(html:not([data-theme=light])) body:has(.store-head) .price { color: #c56bff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .price del { color: #918a9d; }
+:where(html:not([data-theme=light])) body:has(.store-head) .promo-note { color: #efcfff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .card .add,
+:where(html:not([data-theme=light])) body:has(.store-head) .card .counter,
+:where(html:not([data-theme=light])) body:has(.store-head) .float-cart {
   color: white;
   background: linear-gradient(100deg, #7928e8, #a338ff);
   box-shadow: 0 5px 16px #8c2bed36;
 }
-body:has(.store-head) .card .counter button { color: #fff; }
-body:has(.store-head) .card .counter button:hover:not(:disabled) {
+:where(html:not([data-theme=light])) body:has(.store-head) .card .counter button { color: #fff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .card .counter button:hover:not(:disabled) {
   color: #261436;
   background: #d68bff;
 }
-body:has(.store-head) .services {
+:where(html:not([data-theme=light])) body:has(.store-head) .services {
   background: #17151f;
   border: 1px solid #2c2738;
 }
-body:has(.store-head) .services svg { color: #a949ff; }
-body:has(.store-head) .services b { color: #f7f3ff; }
-body:has(.store-head) .stores-heading h2,
-body:has(.store-head) .store-card-info h3 { color: #f7f3ff; }
-body:has(.store-head) .store-card { background: #17151f; border-color: #302b3b; }
-body:has(.store-head) .store-card-info p { color: #aaa4b7; }
-body:has(.store-head) footer { border-color: #292536; }
-body:has(.store-head) footer > .wrap > small { color: #918a9d; }
-body:has(.store-head) footer .brand { color: #f8f5ff; }
-body:has(.store-head) footer .brand b { color: #ffcf33; }
-body:has(.store-head) footer .brand b span { color: #f8f5ff; }
-body:has(.store-head) footer a:not(.brand) { color: #c68bff; }
-body:has(.store-head) .filters { color: #aaa4b7; }
-body:has(.store-head) .filters .textlink { color: #c68bff; }
-body:has(.store-head) dialog { color: #f8f5ff; background: #14121b; }
-body:has(.store-head) dialog .modal-inner,
-body:has(.store-head) dialog .modal-title,
-body:has(.store-head) dialog .drawer-bottom { color: #f8f5ff; background: #14121b; }
-body:has(.store-head) dialog .modal-title { border-color: #302b3b; }
-body:has(.store-head) dialog .line { border-color: #302b3b; }
-body:has(.store-head) dialog .line small,
-body:has(.store-head) dialog .details p { color: #aaa4b7; }
-body:has(.store-head) dialog .form input,
-body:has(.store-head) dialog .form textarea,
-body:has(.store-head) dialog .form select { color: #f8f5ff; background: #1e1a27; border-color: #393247; }
+:where(html:not([data-theme=light])) body:has(.store-head) .services svg { color: #a949ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .services b { color: #f7f3ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .stores-heading h2,
+:where(html:not([data-theme=light])) body:has(.store-head) .store-card-info h3 { color: #f7f3ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .store-card { background: #17151f; border-color: #302b3b; }
+:where(html:not([data-theme=light])) body:has(.store-head) .store-card-info p { color: #aaa4b7; }
+:where(html:not([data-theme=light])) body:has(.store-head) footer { border-color: #292536; }
+:where(html:not([data-theme=light])) body:has(.store-head) footer > .wrap > small { color: #918a9d; }
+:where(html:not([data-theme=light])) body:has(.store-head) footer .brand { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) footer .brand b { color: #ffcf33; }
+:where(html:not([data-theme=light])) body:has(.store-head) footer .brand b span { color: #f8f5ff; }
+:where(html:not([data-theme=light])) body:has(.store-head) footer a:not(.brand) { color: #c68bff; }
+:where(html:not([data-theme=light])) body:has(.store-head) .filters { color: #aaa4b7; }
+:where(html:not([data-theme=light])) body:has(.store-head) .filters .textlink { color: #c68bff; }
+:where(html:not([data-theme=light])) body:has(.store-head) dialog { color: #f8f5ff; background: #14121b; }
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .modal-inner,
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .modal-title,
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .drawer-bottom { color: #f8f5ff; background: #14121b; }
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .modal-title { border-color: #302b3b; }
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .line { border-color: #302b3b; }
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .line small,
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .details p { color: #aaa4b7; }
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .form input,
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .form textarea,
+:where(html:not([data-theme=light])) body:has(.store-head) dialog .form select { color: #f8f5ff; background: #1e1a27; border-color: #393247; }
 
 /* Keep the administration area on the same dark violet storefront palette. */
-body:has(.admin) .admin {
+:where(html:not([data-theme=light])) body:has(.admin) .admin {
   background: #0c0b12;
   color: #f8f5ff;
 }
-body:has(.admin) .admin > header {
+:where(html:not([data-theme=light])) body:has(.admin) .admin > header {
   color: #f8f5ff;
   background: #0c0b12;
   border-bottom: 1px solid #242130;
 }
-body:has(.admin) .admin > header .brand {
+:where(html:not([data-theme=light])) body:has(.admin) .admin > header .brand {
   color: #f8f5ff;
 }
-body:has(.admin) .admin > header .brand b {
+:where(html:not([data-theme=light])) body:has(.admin) .admin > header .brand b {
   color: #ffcf33;
 }
-body:has(.admin) .admin > header .brand b span {
+:where(html:not([data-theme=light])) body:has(.admin) .admin > header .brand b span {
   color: #f8f5ff;
 }
-body:has(.admin) .admin > header .textlink {
+:where(html:not([data-theme=light])) body:has(.admin) .admin > header .textlink {
   color: #c68bff;
 }
-body:has(.admin) .admin .panel {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .panel {
   color: #f8f5ff;
   background: linear-gradient(155deg, #191722, #13121a);
   border-color: #302b3b;
   box-shadow: 0 8px 24px #00000020;
 }
-body:has(.admin) .admin h1,
-body:has(.admin) .admin h2,
-body:has(.admin) .admin h3,
-body:has(.admin) .admin .row {
+:where(html:not([data-theme=light])) body:has(.admin) .admin h1,
+:where(html:not([data-theme=light])) body:has(.admin) .admin h2,
+:where(html:not([data-theme=light])) body:has(.admin) .admin h3,
+:where(html:not([data-theme=light])) body:has(.admin) .admin .row {
   color: #f8f5ff;
 }
-body:has(.admin) .admin p,
-body:has(.admin) .admin small,
-body:has(.admin) .admin .labels {
+:where(html:not([data-theme=light])) body:has(.admin) .admin p,
+:where(html:not([data-theme=light])) body:has(.admin) .admin small,
+:where(html:not([data-theme=light])) body:has(.admin) .admin .labels {
   color: #aaa4b7;
 }
-body:has(.admin) .admin .manage nav {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .manage nav {
   border-color: #302b3b;
 }
-body:has(.admin) .admin .manage nav button {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .manage nav button {
   color: #cfc6dd;
 }
-body:has(.admin) .admin .manage nav button[aria-pressed="true"] {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .manage nav button[aria-pressed="true"] {
   color: #c68bff;
   border-color: #963cff;
 }
-body:has(.admin) .admin .toolbar .searchbox {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .toolbar .searchbox {
   color: #c28aff;
   background: #1c1926;
   border-color: #302a3d;
 }
-body:has(.admin) .admin .toolbar .searchbox input {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .toolbar .searchbox input {
   color: #f8f5ff;
 }
-body:has(.admin) .admin :is(.form, .toolbar) > select,
-body:has(.admin) .admin .form :is(input, textarea, select),
-body:has(.admin) .admin .option-add input {
+:where(html:not([data-theme=light])) body:has(.admin) .admin :is(.form, .toolbar) > select,
+:where(html:not([data-theme=light])) body:has(.admin) .admin .form :is(input, textarea, select),
+:where(html:not([data-theme=light])) body:has(.admin) .admin .option-add input {
   color: #f8f5ff;
   color-scheme: dark;
   background: #1e1a27;
   border-color: #393247;
 }
-body:has(.admin) .admin .option-editor {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .option-editor {
   background: #17151f;
   border-color: #302b3b;
 }
-body:has(.admin) .admin .option-editor li,
-body:has(.admin) .admin .store-admin-list li,
-body:has(.admin) .admin .row + .row {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .option-editor li,
+:where(html:not([data-theme=light])) body:has(.admin) .admin .store-admin-list li,
+:where(html:not([data-theme=light])) body:has(.admin) .admin .row + .row {
   border-color: #302b3b;
 }
-body:has(.admin) .admin .option-editor li {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .option-editor li {
   color: #f8f5ff;
 }
-body:has(.admin) .admin .secondary {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .secondary {
   color: #f8f5ff;
   background: #2a1d3d;
   border-color: #45305f;
 }
-body:has(.admin) .admin .secondary:hover:not(:disabled) {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .secondary:hover:not(:disabled) {
   background: #963cff;
   border-color: #963cff;
 }
-body:has(.admin) .admin .primary {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .primary {
   color: #fff;
   background: linear-gradient(100deg, #7928e8, #a338ff);
 }
-body:has(.admin) .admin .icon {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .icon {
   color: #d6cce3;
 }
-body:has(.admin) .admin .icon:hover {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .icon:hover {
   color: #fff;
   background: #30213f;
 }
-body:has(.admin) .admin .danger {
+:where(html:not([data-theme=light])) body:has(.admin) .admin .danger {
   color: #ff8296;
 }
-body:has(.admin) .admin [role="status"] {
+:where(html:not([data-theme=light])) body:has(.admin) .admin [role="status"] {
   color: #d8ffeb;
   background: #123425;
 }
-body:has(.admin) .admin [role="alert"] {
+:where(html:not([data-theme=light])) body:has(.admin) .admin [role="alert"] {
   color: #ffe0e5;
   background: #421b27;
 }
-body:has(.admin) .admin dialog {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog {
   color: #f8f5ff;
   background: #14121b;
   border: 1px solid #302b3b;
 }
-body:has(.admin) .admin dialog .modal-inner,
-body:has(.admin) .admin dialog .modal-title,
-body:has(.admin) .admin dialog .drawer-bottom {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .modal-inner,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .modal-title,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .drawer-bottom {
   color: #f8f5ff;
   background: #14121b;
 }
-body:has(.admin) .admin dialog .modal-title {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .modal-title {
   border-color: #302b3b;
 }
-body:has(.admin) .admin dialog .modal-title h2,
-body:has(.admin) .admin dialog h2,
-body:has(.admin) .admin dialog h3 {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .modal-title h2,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog h2,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog h3 {
   color: #f8f5ff;
 }
-body:has(.admin) .admin dialog .edit,
-body:has(.admin) .admin dialog .details {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .edit,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .details {
   color: #f8f5ff;
   background: #14121b;
 }
-body:has(.admin) .admin dialog .edit small,
-body:has(.admin) .admin dialog .details p {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .edit small,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .details p {
   color: #aaa4b7;
 }
-body:has(.admin) .admin dialog .form :is(input, textarea, select) {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .form :is(input, textarea, select) {
   color: #f8f5ff;
   color-scheme: dark;
   background: #1e1a27;
   border-color: #393247;
 }
-body:has(.admin) .admin dialog .form input::placeholder,
-body:has(.admin) .admin dialog .form textarea::placeholder {
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .form input::placeholder,
+:where(html:not([data-theme=light])) body:has(.admin) .admin dialog .form textarea::placeholder {
   color: #918a9d;
 }
-body:has(.store-head) dialog pre {
+:where(html:not([data-theme=light])) body:has(.store-head) dialog pre {
   color: #f8f5ff;
   background: #1e1a27;
   border: 1px solid #393247;
@@ -2149,3 +2149,136 @@ body:has(.store-head) dialog pre {
 .bulk-product-meta small {
   margin-top: -2px;
 }
+
+.timed-offers, .timed-offers label, .timed-offers .form, .timed-offers select { min-width: 0; max-width: 100%; }
+.offer-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 12px; }
+.timed-offers .actions { display: flex; gap: 18px; margin-top: 8px; }
+.timed-offers .store-admin-list li { overflow-wrap: anywhere; }
+.offer-results { display:grid; gap:4px; min-width:0; }
+.offer-results button { background:var(--soft); color:var(--purple); border-radius:10px; padding:10px; text-align:left; overflow-wrap:anywhere; }
+.offer-results button:hover { text-decoration:underline; }
+
+/* Shop navigation and sales cards */
+.shoptools,.clubtabs,.themebtn,.shoptools button,.shelf h2,.shelf .between button,.quick,.deadline,.campaign b {display:flex;align-items:center;gap:7px}
+.shoptools {padding:12px 0;gap:6px;flex-wrap:wrap}
+.shoptools button,.themebtn,.clubtabs button,.shelf .between button {border-radius:24px;padding:9px 13px;font-weight:700;font-size:14px;min-height:38px}
+.shoptools button:hover,.themebtn:hover,.clubtabs button,.shelf .between button:hover {background:var(--soft)}
+.shoptools .userbtn{margin-left:auto;max-width:48%;overflow-wrap:anywhere}
+.shoptools .themebtn,.themebtn{border:1px solid var(--line)}
+.shoptools + .hero, .campaign + .hero {margin-top:4px}
+.campaign{display:flex;align-items:center;justify-content:space-between;width:100%;background:linear-gradient(110deg,#5521ac,#953adf);color:white;padding:22px 5%;text-align:left;gap:12px;border-radius:20px;margin-bottom:14px}
+.campaign img{width:32%;max-height:190px;object-fit:contain;border-radius:16px}
+.campaign div,.tileinfo>div,.mini,.club,.kitline,.related span{min-width:0;overflow-wrap:anywhere}
+.campaign strong{font:900 clamp(21px,3vw,34px) var(--title)}
+.campaign span{display:block;margin:6px 0 14px}
+.campaign b{color:#ffde78}
+.shelf {margin:26px 0 18px}
+.shelf h2{font:900 clamp(18px,2.3vw,25px) var(--title);margin:0}
+.shelf .between button{font-size:13px;white-space:nowrap}
+.belt{display:flex;gap:14px;overflow-x:auto;padding:14px 0;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.belt article{flex:0 0 clamp(260px,29%,340px);scroll-snap-align:start;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:linear-gradient(135deg,var(--soft),transparent)}
+.tileinfo{display:grid;grid-template-columns:72px 1fr;text-align:left;gap:12px;align-items:center;font-size:14px}
+.tileinfo small,.tileinfo strong,.related small,.mini small{display:block;margin:3px 0}
+.tileinfo strong{font:850 16px var(--title);color:var(--purple)}
+.tilepic{background:white;aspect-ratio:1;display:grid;place-items:center;border-radius:13px;padding:5px}
+.tilepic img{width:62px;height:62px;object-fit:contain}
+.tileinfo .deadline{display:flex;font-variant-numeric:tabular-nums}
+.quick{border-radius:12px;background:var(--purple);color:#fff;justify-content:center;padding:10px;font-weight:750;font-size:14px}
+.quick:hover{filter:brightness(1.12)}
+.clubtabs{flex-wrap:wrap;gap:6px}
+.clubtabs button{font-size:13px;padding:7px 10px}
+.clubtabs [aria-pressed=true]{background:var(--purple);color:white}
+.club .form,.club.form,.mini{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.club .form{margin:0}
+.club input,.club label,.club select,.club .form{max-width:100%;min-width:0}
+.mini{border:1px solid var(--line);padding:14px;border-radius:16px;gap:9px;margin:12px 0;text-align:left}
+.club [role=status]{color:#128660;font-weight:700}
+.kitline{display:grid;grid-template-columns:minmax(0,1fr) 78px 26px;gap:8px;align-items:center}
+.kitline button{font-size:22px}
+.boost{background:var(--soft)}
+.related h3{margin:18px 0 6px;font-size:16px}
+.related button{display:flex;gap:10px;align-items:center;font-weight:700;text-align:left;font-size:13px;width:100%;padding:9px 0}
+.related img,.related svg{flex:none;object-fit:contain;width:46px;height:46px;border-radius:9px;background:white}
+.related b{margin-left:auto;background:var(--soft);border-radius:50%;font-size:21px;padding:3px 11px}
+html[data-theme=dark] .admin{--soft:#2a1e40;--line:#45375c;--gray:#c7bddb;--ink:#fff}
+html[data-theme=dark] :is(.tileinfo strong,.club [role=status],.club .textlink){color:#d7adff}
+html[data-theme=dark] .club input{color-scheme:dark}
+html[data-theme=dark] .store-card{background:#181421}
+html[data-theme=dark] .store-card-info>a{color:#d7adff}
+html[data-theme=dark] .store-map-placeholder{color:#51299a}
+@media(max-width:650px){
+.shoptools{gap:2px;justify-content:space-between}
+.shoptools button,.themebtn{padding:6px;font-size:12px;gap:4px;min-height:36px}
+.shoptools button svg{width:15px}
+.shoptools .userbtn{margin-left:0}
+.shelf .between button{padding:6px}
+.shelf .between{gap:4px}
+.shelf{margin:18px 0 8px}
+.shelf h2{gap:5px}
+.admin header .wrap{gap:5px}
+.admin header .textlink{font-size:12px}
+}
+.pet-short {display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.pet-short legend {font-size:14px;padding-right:10px}
+.simple-profile .pair {align-items:end}
+.simple-profile .pair select {width:100%}
+.access {border-radius:12px;background:var(--soft);padding:12px}
+.access summary {cursor:pointer;font-weight:700}
+.access code {display:block;font-size:13px;overflow-wrap:anywhere;margin:8px 0;user-select:all}
+.control-center {grid-column:1/-1}
+.switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+.switches label,.hoursline{padding:10px;border:1px solid var(--line);border-radius:12px}
+.switches input{accent-color:var(--purple)}
+.control-center summary,.batch summary,.hours summary{cursor:pointer;font-weight:800;padding:9px 0}
+.batch[open] summary,.control-center summary{font:800 18px var(--title)}
+.control-center details .form,.batch .form{margin-top:14px}
+.control-center input[type=color]{padding:4px;cursor:pointer}
+.control-center details,.control-center .pair,.control-center .between,.hoursline,.control-center .clubtabs{min-width:0;overflow-wrap:anywhere}
+.control-center .between{gap:6px;flex-wrap:wrap}
+.changes{max-height:270px;overflow:auto;display:grid;gap:8px}
+.compare-item{width:100%;margin:0;background:var(--soft);text-align:left}
+.compare-item span{font-weight:800}
+.hours{margin:0 0 12px;font-size:14px}
+.hours small{padding:4px 0}
+.unitprice{margin:0 0 12px;display:block;font-weight:700}
+.shopnotice{background:var(--soft);padding:10px;text-align:center;font-weight:bold;overflow-wrap:anywhere}
+.brand img.shoplogo{width:auto;height:56px;max-width:140px;object-fit:contain}
+.hero h1,.hero p{overflow-wrap:anywhere}
+body.branded:has(.store-head){--purple:var(--shop-accent)}
+body.branded .store-head .cart,body.branded .store-head ~ main :is(.add,.quick,.counter),body.branded .float-cart,body.branded .hero,body.branded dialog .primary:not(.green){background:var(--shop-accent)!important;color:white}
+body.branded .hero{background:linear-gradient(110deg,color-mix(in srgb,var(--shop-accent),black 38%),var(--shop-accent))!important}
+.manage nav{flex-wrap:wrap}
+.inventory .actions{gap:1px;justify-content:end}
+@media(min-width:801px){.inventory .row{grid-template-columns:minmax(0,1fr) 18% 128px}}
+@media(max-width:600px){
+ .manage nav{gap:6px}
+ .manage nav button{font-size:12px;flex-direction:column}
+ .inventory .actions .icon{width:30px}
+ .control-center input[type=time]{padding:7px}
+ .brand img.shoplogo{max-width:96px;height:45px}
+ .shoptools{justify-content:flex-start;gap:3px}
+ .shoptools button{padding:5px;font-size:12px}
+ .shoptools .userbtn{margin-left:0}
+}
+@media(max-width:540px){
+.shoptools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:9px 0}
+.shoptools button{justify-content:center;max-width:none;min-height:33px;border-radius:10px;background:var(--soft)}
+.shoptools .userbtn{max-width:none}
+}
+.med-info {
+  display:grid;
+  gap:10px;
+  min-width:0;
+  margin:12px 0;
+  padding:14px;
+  border:1px solid color-mix(in srgb,currentColor 20%,transparent);
+  border-radius:14px;
+  overflow-wrap:anywhere;
+}
+.med-info legend {font-weight:800;padding:0 6px}
+.form label.med-toggle {display:flex;flex-direction:row;align-items:center;gap:9px}
+.form .med-toggle input {width:18px;height:18px;min-height:0}
+.compare-item small{display:block;line-height:1.5;overflow-wrap:anywhere}
+.med-info summary,.simple-profile summary{cursor:pointer;font-weight:700}
+.med-info form{margin-top:14px}
+.clubtabs button[aria-pressed=true]{background:#6033b7;color:white}

@@ -8,9 +8,13 @@ export default async function catalog(r: Request) {
     const entry = await getStore("pets", {
       consistency: "strong",
     }).getWithMetadata("catalog", { type: "json" });
+    if (entry?.etag && new URL(r.url).searchParams.get("known") === entry.etag)
+      return reply({ admin, version: entry.etag, unchanged: true });
     return reply({
       admin,
-      data: entry ? validate(entry.data) : validate({ phone: "", products: [] }),
+      data: entry
+        ? validate(entry.data)
+        : validate({ phone: "", products: [] }),
       version: entry?.etag || "",
     });
   }

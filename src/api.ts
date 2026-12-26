@@ -39,7 +39,9 @@ export async function request(path: string, method = "GET", body?: unknown) {
 }
 let lastDevGeocodeAt = 0;
 const devGeocodeCache = new Map<string, { lat: number; lng: number }>();
-export async function geocodeAddress(address: string): Promise<{ lat: number; lng: number }> {
+export async function geocodeAddress(
+  address: string,
+): Promise<{ lat: number; lng: number }> {
   let response: Response;
   if (import.meta.env.DEV) {
     const key = address.trim().toLocaleLowerCase("pt-BR");
@@ -49,8 +51,16 @@ export async function geocodeAddress(address: string): Promise<{ lat: number; ln
     if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
     lastDevGeocodeAt = Date.now();
     const url = new URL("https://nominatim.openstreetmap.org/search");
-    url.search = new URLSearchParams({ q: address, format: "jsonv2", limit: "1", countrycodes: "br" }).toString();
-    response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+    url.search = new URLSearchParams({
+      q: address,
+      format: "jsonv2",
+      limit: "1",
+      countrycodes: "br",
+    }).toString();
+    response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
     if (response.ok) {
       const results = await response.json();
       const first = Array.isArray(results) ? results[0] : null;
@@ -59,7 +69,9 @@ export async function geocodeAddress(address: string): Promise<{ lat: number; ln
         devGeocodeCache.set(key, point);
         return point;
       }
-      throw new Error("Não encontramos esse endereço. Confira a rua, o número e o bairro.");
+      throw new Error(
+        "Não encontramos esse endereço. Confira a rua, o número e o bairro.",
+      );
     }
     throw new Error("O serviço de busca de endereço está indisponível agora.");
   }
@@ -72,18 +84,35 @@ export async function geocodeAddress(address: string): Promise<{ lat: number; ln
     signal: AbortSignal.timeout(10000),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || "Não foi possível localizar esse endereço.");
+  if (!response.ok)
+    throw new Error(
+      result.error || "Não foi possível localizar esse endereço.",
+    );
   return { lat: result.lat, lng: result.lng };
 }
 function local(): Snapshot {
   const item = read("catalog", { data: example, version: "" });
-  const data = item.data.sachetPromotion
-    ? item.data
-    : { ...item.data, sachetPromotion: example.sachetPromotion };
+  const data = item.data;
   return { data: validate(data), version: item.version, admin: false };
 }
 export async function load(): Promise<Snapshot> {
-  return demo ? local() : request("catalog");
+  if (demo) return local();
+  const key = "cached-catalog-v2";
+  const cached = read<Pick<Snapshot, "data" | "version"> | null>(key, null);
+  const result = await request(
+    "catalog" +
+      (cached?.version ? "?known=" + encodeURIComponent(cached.version) : ""),
+  );
+  if (cached && result.unchanged) {
+    try {
+      return { ...result, data: validate(cached.data) };
+    } catch {
+      return request("catalog");
+    }
+  }
+  if (result.version)
+    write(key, { data: result.data, version: result.version });
+  return result;
 }
 export async function persist(
   data: Catalog,
@@ -120,7 +149,8 @@ export async function uploadPhoto(file: Blob): Promise<string> {
     throw new Error("Entre novamente no painel para enviar fotos.");
   if (response.status === 413)
     throw new Error("A foto ficou maior que o limite permitido.");
-  if (!response.ok) throw new Error("Não foi possível guardar a foto na Netlify.");
+  if (!response.ok)
+    throw new Error("Não foi possível guardar a foto na Netlify.");
   const result = await response.json();
   if (typeof result.key !== "string")
     throw new Error("A Netlify não retornou a chave da foto.");

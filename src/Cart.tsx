@@ -1,3 +1,7 @@
+import { Hours } from "./Shopping";
+import type { Catalog } from "./catalog";
+import { related, suggestions } from "./sales";
+import type { Member } from "./member";
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -10,6 +14,7 @@ import {
 } from "lucide-react";
 import { Modal, Photo, Quantity, WhatsApp } from "./ui";
 import {
+  dealLabel,
   money,
   lineTotal,
   pricing,
@@ -21,13 +26,13 @@ import {
   deliveryZoneFor,
   couponDiscount,
   isBulk,
+  type StoreLocation,
   type Coupon,
   type Customer,
   type DeliveryRate,
   type GeoPoint,
   type Line,
   type Product,
-  type SachetPromotion,
 } from "./catalog";
 import { demo, geocodeAddress } from "./api";
 const blank: Customer = {
@@ -65,21 +70,57 @@ function readSavedCustomer(): Customer {
   }
 }
 type Props = {
+  catalog: Catalog;
+  member?: Member;
+  products: Product[];
+  checkTime: () => boolean;
+  stores: StoreLocation[];
+  complete: () => void;
   lines: Line[];
   close: () => void;
   change: (p: Product, n: number) => void;
   dest: string;
-  promo: SachetPromotion;
   coupons: Coupon[];
   verify: () => Promise<boolean>;
   deliveryCenter: GeoPoint | null;
   deliveryRates: DeliveryRate[];
 };
-export function CartPanel({ lines, close, change, dest, promo, coupons, verify, deliveryCenter, deliveryRates }: Props) {
+export function CartPanel({
+  catalog,
+  member,
+  products,
+  checkTime,
+  stores,
+  complete,
+  lines,
+  close,
+  change,
+  dest,
+  coupons,
+  verify,
+  deliveryCenter,
+  deliveryRates,
+}: Props) {
   const [step, go] = useState(0),
-    [form, set] = useState(readSavedCustomer),
+    [form, set] = useState(() =>
+      member
+        ? {
+            ...blank,
+            name: member.name,
+            phone: member.phone,
+            street: [member.street, member.number, member.area, member.more]
+              .filter(Boolean)
+              .join(", "),
+          }
+        : readSavedCustomer(),
+    ),
     [remember, setRemember] = useState(() => {
-      try { return localStorage.getItem(customerStorageKey) !== null; } catch { return false; }
+      if (member) return false;
+      try {
+        return localStorage.getItem(customerStorageKey) !== null;
+      } catch {
+        return false;
+      }
     }),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -88,14 +129,19 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
     [deliveryNotice, setDeliveryNotice] = useState(""),
     [deliveryMinimumCents, setDeliveryMinimumCents] = useState(0),
     [couponInput, setCouponInput] = useState(""),
-    [couponApplied, setCouponApplied] = useState<{ code: string; discount: number } | null>(null),
+    [couponApplied, setCouponApplied] = useState<{
+      code: string;
+      discount: number;
+    } | null>(null),
     [couponMessage, setCouponMessage] = useState(""),
     [resolvedPoint, setResolvedPoint] = useState<GeoPoint | null>(null),
     [resolvedAddress, setResolvedAddress] = useState("");
   const area = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try {
-      if (remember) localStorage.setItem(customerStorageKey, JSON.stringify(form));
+      if (member) return;
+      if (remember)
+        localStorage.setItem(customerStorageKey, JSON.stringify(form));
       else localStorage.removeItem(customerStorageKey);
     } catch {
       // Checkout continues normally when browser storage is unavailable.
@@ -125,23 +171,78 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
         inputMode={k === "phone" ? "tel" : undefined}
         placeholder={hint}
         value={form[k]}
-        onChange={(e) => { set({ ...form, [k]: e.target.value }); if (["street", "number", "area", "city"].includes(k)) { setDeliveryMessage(""); setDeliveryNotice(""); setDeliveryMinimumCents(0); setResolvedPoint(null); setResolvedAddress(""); } }}
+        onChange={(e) => {
+          set({ ...form, [k]: e.target.value });
+          if (["street", "number", "area", "city"].includes(k)) {
+            setDeliveryMessage("");
+            setDeliveryNotice("");
+            setDeliveryMinimumCents(0);
+            setResolvedPoint(null);
+            setResolvedAddress("");
+          }
+        }}
       />
     </label>
   );
-  const cost = pricing(lines, promo);
-  const checkedCoupon = couponApplied ? couponDiscount(coupons, couponApplied.code, cost.total) : null;
-  const currentCoupon = checkedCoupon && "coupon" in checkedCoupon
-    ? { code: checkedCoupon.coupon.code, discount: checkedCoupon.discount }
+  const cost = pricing(lines);
+  const checkedCoupon = couponApplied
+    ? couponDiscount(coupons, couponApplied.code, cost.total)
     : null;
+  const currentCoupon =
+    checkedCoupon && "coupon" in checkedCoupon
+      ? { code: checkedCoupon.coupon.code, discount: checkedCoupon.discount }
+      : null;
   const couponAmount = currentCoupon?.discount || 0;
   const total = cost.total - couponAmount;
-  const text = order(lines, form, demo, promo, deliveryMessage, currentCoupon || undefined);
+  const [storeId, selectStore] = useState("");
   const delivery = form.mode === "Entrega";
+  const pickup = delivery
+    ? undefined
+    : stores.find((store) => store.id === storeId);
+  const text = order(
+    lines,
+    form,
+    demo,
+    deliveryMessage,
+    currentCoupon || undefined,
+    pickup,
+  );
+
+  const offerKey = lines
+    .map((l) => l.p.tiers?.map((o) => o.id).join(",") ?? "")
+    .join("|");
+  const reviewedOffers = useRef(offerKey);
+  const enabled = catalog.options!.enabled;
+  function finish() {
+    if (busy) return;
+    if (!checkTime() || reviewedOffers.current !== offerKey) {
+      move(1);
+      return fail("As promoções mudaram. Confira o total e revise novamente.");
+    }
+    // Open synchronously so a blocked popup leaves the order available.
+    const tab = window.open("about:blank", "_blank");
+    if (!tab || tab.closed)
+      return fail("Permita abrir uma nova aba e tente novamente.");
+    try {
+      tab.opener = null;
+      tab.document.body.textContent = "Preparando seu pedido…";
+      wait(true);
+      const link = tab.document.createElement("a");
+      link.rel = "noreferrer";
+      link.href = whatsapp(dest, text);
+      link.click();
+    } catch {
+      tab.close();
+      wait(false);
+      move(1);
+      return fail("Não foi possível abrir o WhatsApp. Tente novamente.");
+    }
+    complete();
+  }
+
   async function review(e: FormEvent) {
     e.preventDefault();
-    if (!/^\S+\s+\S+/.test(form.name.trim()))
-      return fail("Informe seu nome e sobrenome.");
+    if (!form.name.trim()) return fail("Informe seu nome.");
     if (!validPhone(phone(form.phone)))
       return fail("Confira seu telefone com DDD.");
     wait(true);
@@ -150,10 +251,22 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
       let nextDeliveryMinimumCents = 0;
       let nextDeliveryNotice = "";
       if (delivery && deliveryRates.length && deliveryCenter) {
-        if (!form.street.trim() || !form.number.trim() || !form.area.trim())
-          return fail("Informe rua, número e bairro para calcular o pedido mínimo.");
-        const address = [form.street, form.number, form.area, "Rio de Janeiro, RJ, Brasil"]
-          .map((part) => part.trim()).filter(Boolean).join(", ");
+        if (
+          !form.street.trim() ||
+          (!member && (!form.number.trim() || !form.area.trim()))
+        )
+          return fail(
+            "Informe rua, número e bairro para calcular o pedido mínimo.",
+          );
+        const address = [
+          form.street,
+          form.number,
+          form.area,
+          "Rio de Janeiro, RJ, Brasil",
+        ]
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .join(", ");
         let point = resolvedAddress === address ? resolvedPoint : null;
         if (!point) {
           try {
@@ -161,25 +274,33 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
             setResolvedPoint(point);
             setResolvedAddress(address);
           } catch {
-            nextDeliveryNotice = "Não conseguimos localizar o endereço automaticamente. A loja confirma a entrega pelo WhatsApp.";
+            nextDeliveryNotice =
+              "Não conseguimos localizar o endereço automaticamente. A loja confirma a entrega pelo WhatsApp.";
           }
         }
         if (point) {
           const result = deliveryZoneFor(deliveryCenter, deliveryRates, point);
           if (!result.zone) {
-            nextDeliveryNotice = "Endereço fora das faixas cadastradas. A entrega será confirmada pelo WhatsApp.";
+            nextDeliveryNotice =
+              "Endereço fora das faixas cadastradas. A entrega será confirmada pelo WhatsApp.";
           } else {
             nextDeliveryMinimumCents = result.zone.feeCents;
-            if (total < result.zone.feeCents) return fail(`O pedido mínimo para entrega nessa distância é ${money(result.zone.feeCents)}. Adicione mais ${money(result.zone.feeCents - total)} em produtos para continuar.`);
+            if (total < result.zone.feeCents)
+              return fail(
+                `O pedido mínimo para entrega nessa distância é ${money(result.zone.feeCents)}. Adicione mais ${money(result.zone.feeCents - total)} em produtos para continuar.`,
+              );
             nextDeliveryMessage = money(result.zone.feeCents);
             nextDeliveryNotice = `Endereço localizado: até ${(result.zone.radiusMeters / 1000).toLocaleString("pt-BR")} km do depósito.`;
           }
         }
       } else if (delivery) {
-        nextDeliveryNotice = "A entrega e o pedido mínimo serão confirmados pelo WhatsApp.";
+        nextDeliveryNotice =
+          "A entrega e o pedido mínimo serão confirmados pelo WhatsApp.";
       }
-      if (await verify()) move(2);
-      else {
+      if (await verify()) {
+        reviewedOffers.current = offerKey;
+        move(2);
+      } else {
         move(0);
         fail(
           "A loja atualizou os dados. Confira o carrinho antes de continuar.",
@@ -233,8 +354,14 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                         {p.brand} {p.name}
                       </b>
                       <small>
-                        {isBulk(p) ? `${qty} g · ${money(p.price)}/kg` : `${p.pack} · ${money(p.price)} cada`}
+                        {isBulk(p)
+                          ? `${qty} g · ${money(p.price)}/kg`
+                          : `${p.pack ? p.pack + " · " : ""}${money(p.price)} cada`}
                       </small>
+                      {p.kind === "kits" && <small>{p.description}</small>}
+                      {dealLabel(p) && (
+                        <small className="promo-note">{dealLabel(p)}</small>
+                      )}
                       <div className="between">
                         <Quantity
                           p={p}
@@ -247,9 +374,51 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                     </div>
                   </article>
                 ))}
+                {suggestions(lines).map(({ p, add, label, saving }) => (
+                  <div className="mini boost" key={p.id}>
+                    <strong>
+                      {p.kind === "saches" ? "Sachês" : p.name} · {label}
+                    </strong>
+                    <small>
+                      {add === 1 ? "Falta" : "Faltam"} {add}
+                      {isBulk(p) ? " g" : " un."} para completar a oferta.
+                      Economize mais {money(saving)}.
+                    </small>
+                    <button
+                      className="quick"
+                      onClick={() =>
+                        change(p, lines.find((l) => l.p.id === p.id)!.qty + add)
+                      }
+                    >
+                      Adicionar mais {add}
+                      {isBulk(p) ? " g" : ""} · {p.brand} {p.name}
+                    </button>
+                  </div>
+                ))}
                 <button className="textlink" onClick={close}>
                   Continuar comprando
                 </button>
+                {enabled.recommend && (
+                  <div className="related">
+                    {related(
+                      products,
+                      lines[0].p,
+                      Object.fromEntries(lines.map((l) => [l.p.id, l.qty])),
+                    ).map((p, i) => (
+                      <div key={p.id}>
+                        {i === 0 && <h3>Combina com seu pedido</h3>}
+                        <button onClick={() => change(p, 1)}>
+                          <Photo item={p} />
+                          <span>
+                            {p.brand} {p.name}
+                            <small>{money(p.price)}</small>
+                          </span>
+                          <b>+</b>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </>
             )}
             {step === 1 && (
@@ -264,7 +433,7 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                     Loja em teste. Use dados fictícios.
                   </div>
                 )}
-                {field("name", "Nome completo", "Nome e sobrenome", "name")}
+                {field("name", "Nome", "Nome e sobrenome", "name")}
                 {field(
                   "phone",
                   "Telefone de contato com DDD",
@@ -272,14 +441,16 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                   "tel",
                   20,
                 )}
-                <label className="remember-customer">
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(event) => setRemember(event.target.checked)}
-                  />
-                  Lembrar meus dados neste aparelho
-                </label>
+                {!member && (
+                  <label className="remember-customer">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(event) => setRemember(event.target.checked)}
+                    />
+                    Lembrar meus dados neste aparelho
+                  </label>
+                )}
                 <fieldset>
                   <legend>Como quer receber?</legend>
                   <div className="choice">
@@ -288,7 +459,11 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                         key={v}
                         type="button"
                         aria-pressed={form.mode === v}
-                        onClick={() => { set({ ...form, mode: v }); setDeliveryMessage(""); setDeliveryMinimumCents(0); }}
+                        onClick={() => {
+                          set({ ...form, mode: v });
+                          setDeliveryMessage("");
+                          setDeliveryMinimumCents(0);
+                        }}
                       >
                         {v === "Entrega" ? (
                           <Truck size={19} />
@@ -300,33 +475,70 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                     ))}
                   </div>
                 </fieldset>
+                {!delivery && stores.length > 0 && (
+                  <label>
+                    Loja de retirada
+                    <select
+                      required
+                      value={pickup?.id ?? ""}
+                      onChange={(event) => selectStore(event.target.value)}
+                    >
+                      <option value="">Escolha uma loja</option>
+                      {stores.map((store) => (
+                        <option key={store.id} value={store.id}>
+                          {store.name} — {store.address}
+                        </option>
+                      ))}
+                    </select>
+                    {pickup && <small>{pickup.address}</small>}
+                  </label>
+                )}
+                {pickup &&
+                  enabled.hours &&
+                  catalog.options?.hours[pickup.id] && (
+                    <Hours slots={catalog.options.hours[pickup.id]} />
+                  )}
                 {delivery && (
                   <>
-                    {field(
-                      "street",
-                      "Rua ou avenida",
-                      "Endereço para entrega",
-                      "address-line1",
-                    )}
-                    <div className="pair">
-                      {field("number", "Número", "Nº ou s/n", "off", 15)}
-                      {field(
-                        "more",
-                        "Referência (opcional)",
-                        "Próximo a..., portão...",
-                        "address-line2",
-                        60,
-                        true,
-                      )}
-                    </div>
-                    {field(
-                      "area",
-                      "Bairro",
-                      "Bairro de entrega",
-                      "address-level3",
+                    {member ? (
+                      field(
+                        "street",
+                        "Endereço",
+                        "Rua, número, bairro e complemento",
+                        "street-address",
+                        150,
+                      )
+                    ) : (
+                      <>
+                        {field(
+                          "street",
+                          "Rua ou avenida",
+                          "Endereço para entrega",
+                          "address-line1",
+                        )}
+                        <div className="pair">
+                          {field("number", "Número", "Nº ou s/n", "off", 15)}
+                          {field(
+                            "more",
+                            "Referência (opcional)",
+                            "Próximo a..., portão...",
+                            "address-line2",
+                            60,
+                            true,
+                          )}
+                        </div>
+                        {field(
+                          "area",
+                          "Bairro",
+                          "Bairro de entrega",
+                          "address-level3",
+                        )}
+                      </>
                     )}
                     <small>
-                      Ao revisar o pedido, o site usa o endereço digitado para calcular a distância e consultar o pedido mínimo. O frete e o prazo são confirmados pelo WhatsApp.
+                      Ao revisar o pedido, o site usa o endereço digitado para
+                      calcular a distância e consultar o pedido mínimo. O frete
+                      e o prazo são confirmados pelo WhatsApp.
                     </small>
                   </>
                 )}
@@ -357,7 +569,9 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                       inputMode="decimal"
                       placeholder="Ex. 200,00"
                       value={form.changeFor}
-                      onChange={(e) => set({ ...form, changeFor: e.target.value })}
+                      onChange={(e) =>
+                        set({ ...form, changeFor: e.target.value })
+                      }
                     />
                   </label>
                 )}
@@ -371,36 +585,61 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                     onChange={(e) => set({ ...form, notes: e.target.value })}
                   />
                 </label>
-                <div className="coupon-entry">
-                  <label htmlFor="checkout-coupon">Cupom de desconto (opcional)</label>
-                  <div className="coupon-controls">
-                    <input
-                      id="checkout-coupon"
-                      value={couponInput}
-                      maxLength={24}
-                      placeholder="Digite seu cupom"
-                      onChange={(event) => {
-                        setCouponInput(event.target.value.toLocaleUpperCase("pt-BR"));
-                        setCouponApplied(null);
-                        setCouponMessage("");
-                      }}
-                    />
-                    <button type="button" className="secondary" onClick={() => {
-                      const result = couponDiscount(coupons, couponInput, cost.total);
-                      if ("error" in result) {
-                        setCouponApplied(null);
-                        setCouponMessage(result.error);
-                      } else {
-                        setCouponApplied({ code: result.coupon.code, discount: result.discount });
-                        setCouponMessage(`Cupom aplicado: -${money(result.discount)}`);
-                      }
-                    }}>Aplicar</button>
+                {enabled.coupons && (
+                  <div className="coupon-entry">
+                    <label htmlFor="checkout-coupon">
+                      Cupom de desconto (opcional)
+                    </label>
+                    <div className="coupon-controls">
+                      <input
+                        id="checkout-coupon"
+                        value={couponInput}
+                        maxLength={24}
+                        placeholder="Digite seu cupom"
+                        onChange={(event) => {
+                          setCouponInput(
+                            event.target.value.toLocaleUpperCase("pt-BR"),
+                          );
+                          setCouponApplied(null);
+                          setCouponMessage("");
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => {
+                          const result = couponDiscount(
+                            coupons,
+                            couponInput,
+                            cost.total,
+                          );
+                          if ("error" in result) {
+                            setCouponApplied(null);
+                            setCouponMessage(result.error);
+                          } else {
+                            setCouponApplied({
+                              code: result.coupon.code,
+                              discount: result.discount,
+                            });
+                            setCouponMessage(
+                              `Cupom aplicado: -${money(result.discount)}`,
+                            );
+                          }
+                        }}
+                      >
+                        Aplicar
+                      </button>
+                    </div>
+                    {couponMessage && (
+                      <small role={couponApplied ? "status" : "alert"}>
+                        {couponMessage}
+                      </small>
+                    )}
                   </div>
-                  {couponMessage && <small role={couponApplied ? "status" : "alert"}>{couponMessage}</small>}
-                </div>
+                )}
                 <small>
-                  Os dados deste formulário vão na mensagem. O site não guarda
-                  seu cadastro.
+                  Envie a mensagem pelo WhatsApp para confirmar o estoque com a
+                  loja.
                 </small>
               </form>
             )}
@@ -428,8 +667,9 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                   {copied ? "Mensagem copiada" : "Copiar mensagem"}
                 </button>
                 <small>
-                  Você confirma o envio no WhatsApp. A loja confirma a
-                  disponibilidade, o pagamento e o frete na conversa.
+                  Ao abrir o WhatsApp, o carrinho será esvaziado. Confirme o
+                  envio por lá. A loja confirma a disponibilidade, o pagamento e
+                  o frete na conversa.
                 </small>
               </div>
             )}
@@ -448,9 +688,16 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
                 <strong>- {money(cost.discount + couponAmount)}</strong>
               </div>
             )}
-            {delivery && deliveryMinimumCents > 0 && <div className="between"><b>Pedido mínimo para entrega</b><span>{money(deliveryMinimumCents)}</span></div>}
+            {delivery && deliveryMinimumCents > 0 && (
+              <div className="between">
+                <b>Pedido mínimo para entrega</b>
+                <span>{money(deliveryMinimumCents)}</span>
+              </div>
+            )}
             <div className="between grand">
-              <b>{total < cost.total ? "Total estimado" : "Total dos produtos"}</b>
+              <b>
+                {total < cost.total ? "Total estimado" : "Total dos produtos"}
+              </b>
               <strong>{money(total)}</strong>
             </div>
             {step === 0 && (
@@ -476,15 +723,15 @@ export function CartPanel({ lines, close, change, dest, promo, coupons, verify, 
               </button>
             )}
             {step === 2 && (
-              <a
+              <button
+                type="button"
                 className="primary green"
-                target="_blank"
-                rel="noreferrer noopener"
-                href={whatsapp(dest, text)}
+                disabled={busy}
+                onClick={finish}
               >
                 <WhatsApp />
-                Finalizar pelo WhatsApp
-              </a>
+                Consultar estoque pelo WhatsApp
+              </button>
             )}
           </div>
         </>
