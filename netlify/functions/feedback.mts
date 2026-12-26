@@ -1,7 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { randomUUID } from "node:crypto";
 import { loggedIn, fromSite, reply } from "../session";
-import { updateReport, type Report } from "../../src/feedback";
+import { updateReport, type Report } from "../../src/reportData";
 export const config = {
   path: "/api/feedback",
   rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ["ip", "domain"] },

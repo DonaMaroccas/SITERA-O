@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { demo, request, read, write } from "./api";
-import { updateReport, type Report, type Review } from "./feedback";
+import { updateReport, type Report, type Review } from "./reportData";
 import { normalize, type Product } from "./catalog";
 async function feedback(body?: object, product?: string) {
   if (!demo)
