@@ -1,3 +1,4 @@
+import { Mascot } from "./Mascot";
 import { lazy, Suspense } from "react";
 import { Ratings, track } from "./Feedback";
 import { leafletURL } from "./leaflet";
@@ -43,6 +44,7 @@ import {
   money,
   isBulk,
   pricing,
+  lineTotal,
   MAX_CART_QTY,
   gramsForBudget,
   type Category,
@@ -184,7 +186,14 @@ function Shop({
   const lines = linesFor(data.products, bag);
   const count = lines.reduce((n, l) => n + (isBulk(l.p) ? 1 : l.qty), 0);
   const qty = (p: Product) => lines.find((l) => l.p.id === p.id)?.qty || 0;
+  const [reaction, reactTo] = useState({ id: 0, scene: 1 });
+  function respond(scene: number) {
+    reactTo((old) => ({ id: old.id + 1, scene }));
+  }
+
   const change = (p: Product, n: number) => {
+    if (n > qty(p)) respond(3);
+    else if (n <= 0 && qty(p) > 0) respond(9);
     if (n > qty(p)) track("add", p.id);
     const next = { ...bag };
     if (n <= 0) delete next[p.id];
@@ -193,6 +202,7 @@ function Shop({
     set(next);
   };
   const repeat = (items: Cart) => {
+    if (linesFor(data.products, items).length) respond(3);
     const next = { ...bag };
     for (const { p, qty } of linesFor(data.products, items)) {
       track("add", p.id);
@@ -205,6 +215,54 @@ function Shop({
   };
   const deals = data.products.filter((p) => p.before > p.price || p.offer);
   const kits = deals.filter((p) => p.kind === "kits");
+  const [recover] = useState(
+    () =>
+      demo && new URLSearchParams(location.search).get("mascote") === "voltar",
+  );
+  const [hiddenPup, hidePup] = useState<boolean>(
+    () => !demo && read("hideSnoopy", false),
+  );
+  const benefits = pricing(lines);
+  const savings =
+    benefits.discount +
+    lines.reduce(
+      (n, { p, qty }) =>
+        n +
+        (p.before > p.price
+          ? Math.max(
+              0,
+              lineTotal({ ...p, price: p.before }, qty) - lineTotal(p, qty),
+            )
+          : 0),
+      0,
+    );
+  const today = new Date().toLocaleDateString("sv-SE", {
+    timeZone: "America/Sao_Paulo",
+  });
+  const coupon = data.coupons.find(
+    (c) => c.enabled && c.startsAt <= today && today <= c.expiresAt,
+  );
+  const birthdays =
+    member?.pets
+      .filter((p) => p.birthday && p.birthday.slice(5) === today.slice(5))
+      .map((p) => p.name || "seu pet")
+      .join(" e ") || "";
+  const tips = (flags.offers ? deals : []).filter(
+    (p) => !p.medicine && p.kind !== "farmacia" && p.kind !== "kits",
+  );
+  const picks = [...tips.slice(0, 1), ...kits, ...tips.slice(1)];
+  const mascot =
+    (recover || flags.mascot) && !hiddenPup ? (
+      <Mascot
+        reaction={reaction}
+        products={picks}
+        count={count}
+        savings={savings}
+        coupon={coupon?.code}
+        birthdays={birthdays}
+        recover={recover}
+      />
+    ) : null;
   const [recent, last] = useState<Cart>(() => read("last", {}));
   const localHistory = member
     ? read<typeof member.history>("recent:" + member.email, [])
@@ -255,6 +313,7 @@ function Shop({
     key;
   useEffect(() => {
     const url = new URL(location.href);
+    if (recover) url.searchParams.delete("mascote");
     if (cat) url.searchParams.set("categoria", cat);
     else url.searchParams.delete("categoria");
     if (query) url.searchParams.set("q", query);
@@ -294,6 +353,34 @@ function Shop({
       (!age || p.age === age) &&
       (!liked || favs.includes(p.id)),
   );
+  const hasResults = visible.length > 0;
+  useEffect(() => {
+    if (!query.trim()) return;
+    const timer = setTimeout(
+      () =>
+        reactTo((old) =>
+          old.id === reaction.id
+            ? { id: old.id + 1, scene: hasResults ? 6 : 17 }
+            : old,
+        ),
+      450,
+    );
+    return () => clearTimeout(timer);
+  }, [query, hasResults]);
+  function selectCategory(key: Category | undefined) {
+    category(key);
+    respond(
+      key === "racoes"
+        ? 39
+        : key === "petiscos"
+          ? 13
+          : key === "higiene"
+            ? 14
+            : key === "farmacia"
+              ? 15
+              : 2,
+    );
+  }
   useEffect(() => {
     if (detail) track("view", detail.id);
   }, [detail?.id]);
@@ -339,6 +426,7 @@ function Shop({
       aria-label={"Favoritar " + p.name}
       aria-pressed={favs.includes(p.id)}
       onClick={() => {
+        if (!favs.includes(p.id)) respond(8);
         const next = favs.includes(p.id)
           ? favs.filter((v) => v !== p.id)
           : [...favs, p.id];
@@ -360,6 +448,7 @@ function Shop({
   );
   return (
     <>
+      {mascot}
       <header className="store-head">
         <div className="wrap mast">
           <Brand logo={o.logo} />
@@ -430,6 +519,7 @@ function Shop({
               onClick={() => {
                 clean();
                 choose("offers");
+                respond(0);
                 scroll();
               }}
             >
@@ -442,6 +532,7 @@ function Shop({
               onClick={() => {
                 clean();
                 choose("kits");
+                respond(7);
                 scroll();
               }}
             >
@@ -458,7 +549,14 @@ function Shop({
               </button>
             )}
           {flags.compare && (
-            <button onClick={() => compare(true)}>Comparar R$/kg</button>
+            <button
+              onClick={() => {
+                compare(true);
+                respond(37);
+              }}
+            >
+              Comparar R$/kg
+            </button>
           )}
           {flags.install && <Install />}
           {flags.accounts && (
@@ -491,7 +589,7 @@ function Shop({
                   onClick={() => {
                     clean();
                     if (b.target.startsWith("category:"))
-                      category(b.target.slice(9));
+                      selectCategory(b.target.slice(9));
                     else if (b.target.startsWith("p-"))
                       view(
                         data.products.find((p) => p.id === b.target) || null,
@@ -522,6 +620,7 @@ function Shop({
                 all={() => {
                   clean();
                   choose("offers");
+                  respond(0);
                   scroll();
                 }}
               />
@@ -572,7 +671,7 @@ function Shop({
               onClick={() => {
                 choose("");
                 setGroup("");
-                category(key === cat ? undefined : key);
+                selectCategory(key === cat ? undefined : key);
                 scroll();
               }}
             >
@@ -709,7 +808,10 @@ function Shop({
               <select
                 aria-label="Ordenar por"
                 value={sort}
-                onChange={(e) => order(e.target.value)}
+                onChange={(e) => {
+                  order(e.target.value);
+                  respond(4);
+                }}
               >
                 <option value="">Destaques</option>
                 <option value="low">Menor preço</option>
@@ -937,6 +1039,16 @@ function Shop({
               ? "Loja de demonstração · Produtos, preços e imagens ilustrativos."
               : "© Mercado 2 Pets"}
           </small>
+          {flags.mascot && (
+            <button
+              onClick={() => {
+                if (!demo) write("hideSnoopy", !hiddenPup);
+                hidePup(!hiddenPup);
+              }}
+            >
+              {hiddenPup ? "Mostrar mascote" : "Ocultar mascote"}
+            </button>
+          )}
           <a href="#admin">
             <ShieldCheck size={17} />
             Área do administrador
@@ -962,6 +1074,7 @@ function Shop({
       )}
       {profile && (
         <AccountPanel
+          onRegistered={() => respond(16)}
           key={member?.email || "guest"}
           account={account}
           close={() => showProfile(false)}
@@ -971,6 +1084,9 @@ function Shop({
       )}
       {open && (
         <CartPanel
+          onMode={(delivery) => respond(delivery ? 40 : 41)}
+          onCoupon={() => respond(10)}
+          onReview={() => respond(11)}
           catalog={data}
           lines={lines}
           member={member}
@@ -991,6 +1107,7 @@ function Shop({
           }}
           stores={data.stores}
           complete={() => {
+            respond(12);
             if (member) {
               const entry = { at: Date.now(), items: bag };
               write(

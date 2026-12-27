@@ -12,6 +12,7 @@ export const labels = {
   hours: "Horários das lojas",
   calculator: "Duração da ração",
   compare: "Comparação por quilo",
+  mascot: "Snoopy, mascote da loja",
   install: "Botão de instalação",
 };
 export type Feature = keyof typeof labels;

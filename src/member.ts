@@ -83,6 +83,7 @@ export function cleanMember(m: Member): Member {
   };
   const pets = m.pets.map((p) => {
     if (
+      !str(p.birthday || "") &&
       !str(p.species || "") &&
       !str(p.stage || "") &&
       !str(p.name) &&

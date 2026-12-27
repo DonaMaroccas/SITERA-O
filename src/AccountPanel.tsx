@@ -33,11 +33,13 @@ export function reminders(m: Member) {
   });
 }
 export function AccountPanel({
+  onRegistered,
   account: a,
   close,
   data,
   repeat,
 }: {
+  onRegistered: () => void;
   account: Account;
   close: () => void;
   data: Catalog;
@@ -332,11 +334,12 @@ export function AccountPanel({
                     p.size ||
                     p.species ||
                     p.stage ||
+                    p.birthday ||
                     p.breed.trim(),
                 ),
               };
               if (!member) {
-                await a.quick(next, true);
+                if (await a.quick(next, true)) onRegistered();
                 return;
               }
               if (
@@ -422,6 +425,15 @@ export function AccountPanel({
                 </div>
                 <details>
                   <summary>Personalizar sugestões (opcional)</summary>
+                  <label>
+                    Aniversário do pet
+                    <input
+                      type="date"
+                      max={today}
+                      value={pet.birthday || ""}
+                      onChange={(e) => petField(i, "birthday", e.target.value)}
+                    />
+                  </label>
                   <div className="pair">
                     <label>
                       Espécie

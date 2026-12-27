@@ -70,6 +70,9 @@ function readSavedCustomer(): Customer {
   }
 }
 type Props = {
+  onMode: (delivery: boolean) => void;
+  onReview: () => void;
+  onCoupon: () => void;
   catalog: Catalog;
   member?: Member;
   products: Product[];
@@ -86,6 +89,9 @@ type Props = {
   deliveryRates: DeliveryRate[];
 };
 export function CartPanel({
+  onMode,
+  onReview,
+  onCoupon,
   catalog,
   member,
   products,
@@ -300,6 +306,7 @@ export function CartPanel({
       if (await verify()) {
         reviewedOffers.current = offerKey;
         move(2);
+        onReview();
       } else {
         move(0);
         fail(
@@ -460,6 +467,7 @@ export function CartPanel({
                         type="button"
                         aria-pressed={form.mode === v}
                         onClick={() => {
+                          onMode(v === "Entrega");
                           set({ ...form, mode: v });
                           setDeliveryMessage("");
                           setDeliveryMinimumCents(0);
@@ -617,6 +625,7 @@ export function CartPanel({
                             setCouponApplied(null);
                             setCouponMessage(result.error);
                           } else {
+                            onCoupon();
                             setCouponApplied({
                               code: result.coupon.code,
                               discount: result.discount,

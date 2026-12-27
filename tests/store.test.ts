@@ -416,3 +416,13 @@ test("período de banner e dados adicionais do catálogo",()=>{
  assert.throws(()=>validate({...example,banners:[{...b,start:456}]}));
  assert.equal(data.products.find(p=>p.medicine)?.medicine?.group,"Antiparasitários");
 });
+
+import {occasion,mood} from "../src/mascotLife"
+test("Figurinos por data e humor do mascote",()=>{
+  for(const [day,outfit] of [["2026-02-17",10],["2027-02-09",10],["2026-06-24",9],["2026-10-31",8],["2026-12-25",3],["2026-09-07",-1]] as const)
+    assert.equal(occasion(day),outfit)
+  assert.equal(mood(1,4),"Empolgado")
+  assert.equal(mood(9,0),"Triste")
+  assert.equal(mood(12,0),"Radiante")
+  assert.equal(mood(5,1),"Sonolento")
+})
