@@ -30,7 +30,7 @@ O servidor de desenvolvimento abre o modo de demonstração. Use o endereço ind
 4. O catálogo compartilhado no Netlify Blobs começa vazio. Cadastre os produtos reais ou importe o JSON da prévia depois de revisar os dados. Configure o WhatsApp. Verifique a loja em outro navegador e teste uma mensagem antes de divulgar.
 5. Substitua as imagens e valores ilustrativos. Revise a identidade provisória e a marcação `noindex,nofollow` em `index.html` caso queira aparecer em buscadores.
 
-As fotos adicionadas pelo painel são convertidas em WebP no navegador. Na publicação Netlify, as imagens são armazenadas separadamente no Netlify Blobs e o catálogo guarda apenas a chave de cada foto. O upload e a remoção exigem sessão de administrador; a loja busca cada imagem quando necessário. O catálogo aceita até 500 itens e 3 MB, sem contar as imagens guardadas no store separado. Na demonstração local, as fotos continuam incorporadas no catálogo do navegador e entram no limite de 3 MB. Ao abrir o link, o WhatsApp recebe o texto e o navegador pode registrar a URL no histórico. Na demonstração, use dados fictícios.
+As fotos adicionadas pelo painel são convertidas em WebP no navegador. Na publicação Netlify, as imagens são armazenadas separadamente no Netlify Blobs e o catálogo guarda apenas a chave de cada foto. O upload e a remoção exigem sessão de administrador; a loja busca cada imagem quando necessário. O catálogo aceita até 5.000 itens e 5 MB, sem contar as imagens guardadas no store separado. Na demonstração local, as fotos continuam incorporadas no catálogo do navegador e entram no limite de 3 MB. Ao abrir o link, o WhatsApp recebe o texto e o navegador pode registrar a URL no histórico. Na demonstração, use dados fictícios.
 
 ## Componentes e validação
 

@@ -1,3 +1,4 @@
+import { MAX_PRODUCTS } from "./limits";
 import type { Catalog, Product } from "./catalog";
 export const labels = {
   accounts: "Cadastro e conta do cliente",
@@ -72,7 +73,7 @@ export function preferences(data: Catalog): Options {
   const ids = (a?: string[]) =>
     a === undefined
       ? []
-      : Array.isArray(a) && a.length <= 500
+      : Array.isArray(a) && a.length <= MAX_PRODUCTS
         ? [...new Set(a.map((x) => string(x, 64)))]
         : bad();
   return {

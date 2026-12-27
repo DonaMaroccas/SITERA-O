@@ -297,6 +297,18 @@ test("Netlify local — login, sessão, alterações compartilhadas e concorrên
       (await (await catalog(request("GET"))).json()).data.phone,
       "11900000000",
     );
+    const medicine = example.products.find(p => p.medicine)!;
+    const products = Array.from({length: 5000}, (_, i) => ({
+      ...medicine, id: "p-med-" + i, name: "Medicamento " + i, photo: "",
+    }));
+    const version = (await newer.json()).version;
+    const large = {version, data: {phone: "", products}};
+    assert.equal((await catalog(request("PUT", large, cookie))).status, 200);
+    const stored = await (await catalog(request("GET"))).json();
+    assert.equal(stored.data.products.length, 5000);
+    assert.equal(stored.data.products[4999].medicine.mode, medicine.medicine!.mode);
+    products.push({...medicine, id: "p-extra"});
+    assert.equal((await catalog(request("PUT", {...large, version:stored.version}, cookie))).status, 400);
     const logout = await login(request("DELETE", {}, cookie));
     assert.ok(logout.headers.get("set-cookie")?.includes("Max-Age=0"));
     delete process.env.SESSION_SECRET;

@@ -254,6 +254,7 @@ export function Admin({
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  const [shown, showMore] = useState(60);
   const products = data.products.filter((p) =>
     matches(p, term, undefined, data.customCategories),
   );
@@ -1253,7 +1254,7 @@ export function Admin({
                     placeholder="Buscar produto"
                     aria-label="Buscar produto"
                     value={term}
-                    onChange={(e) => search(e.target.value)}
+                    onChange={(e) => { search(e.target.value); showMore(60); }}
                   />
                 </div>
                 <button
@@ -1273,7 +1274,7 @@ export function Admin({
                   <span>Preço</span>
                   <span>Ações</span>
                 </div>
-                {products.map((p) => (
+                {products.slice(0, shown).map((p) => (
                   <div key={p.id} className="row">
                     <div className="item">
                       <Photo item={p} />
@@ -1341,6 +1342,7 @@ export function Admin({
                     </div>
                   </div>
                 ))}
+                {products.length > shown && <button type="button" onClick={() => showMore(n => n + 60)}>Mostrar mais ({shown} de {products.length})</button>}
                 {!products.length && <p>Nenhum produto encontrado.</p>}
               </section>
             </>

@@ -1,3 +1,4 @@
+import { MAX_PRODUCTS, PRODUCT_LIMIT_LABEL } from "./limits";
 import { preferences, type Options } from "./options";
 import { salesData, type Kit, type Banner, type Loyalty } from "./sales";
 export const categories = {
@@ -533,8 +534,9 @@ export function validate(value: unknown): Catalog {
   };
   const input = value as Catalog;
   const phone = str(input?.phone, 11);
-  if (!input || !Array.isArray(input.products) || input.products.length > 500)
-    return err();
+  if (!input || !Array.isArray(input.products)) return err();
+  if (input.products.length > MAX_PRODUCTS)
+    throw new Error(`O catálogo aceita até ${PRODUCT_LIMIT_LABEL} produtos. Confira quantos itens novos estão sendo adicionados.`);
   const customInput = input.customCategories ?? [];
   if (!Array.isArray(customInput) || customInput.length > 100) return err();
   const categoryIds = new Set<string>();
@@ -912,9 +914,9 @@ export function validate(value: unknown): Catalog {
     promotions,
     coupons,
   };
-  if (new TextEncoder().encode(JSON.stringify(result)).length > 3000000)
+  if (new TextEncoder().encode(JSON.stringify(result)).length > 5000000)
     throw new Error(
-      "Catálogo cheio. Reduza a quantidade de fotos para salvar.",
+      "O catálogo ultrapassou 5 MB. Reduza textos ou fotos incorporadas antes de salvar.",
     );
   return result;
 }

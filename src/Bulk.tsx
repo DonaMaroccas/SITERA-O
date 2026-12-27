@@ -1,3 +1,4 @@
+import { MAX_PRODUCTS, PRODUCT_LIMIT_LABEL } from "./limits";
 import { useState } from "react";
 import {
   categories,
@@ -43,14 +44,18 @@ function price(x: unknown) {
   return /^\d+(\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 100) : NaN;
 }
 export function parseTable(rows: unknown[][], data: Catalog) {
-  if (rows.length < 2 || rows.length > 501)
-    throw Error("Use de 1 a 500 linhas de produtos.");
+  if (rows.length < 2 || rows.length > MAX_PRODUCTS + 1)
+    throw Error(`Use de 1 a ${PRODUCT_LIMIT_LABEL} linhas de produtos.`);
   const names = rows[0].map((x) => normalize(raw(x)));
   const keys = headers.map((h) => names.indexOf(normalize(h)));
   if (keys[1] < 0 || keys[6] < 0)
     throw Error(
       "Inclua as colunas Nome e Preço. Use o modelo para conferir os títulos.",
     );
+  const byId = new Map(data.products.map(p => [p.id, p]));
+  const signature = (p: Product) =>
+    JSON.stringify([p.name, p.brand, p.pack, p.flavor, p.porte, p.age].map(normalize));
+  const known = new Set(data.products.map(signature));
   const seen = new Set<string>();
   const cats = [
     ...Object.keys(categories),
@@ -62,7 +67,7 @@ export function parseTable(rows: unknown[][], data: Catalog) {
     const get = (n: number, initial = "") =>
       keys[n] < 0 ? initial : raw(r[keys[n]]);
     const id = get(0),
-      old = data.products.find((p) => p.id === id);
+      old = byId.get(id);
     const bad = (s: string): never => {
       throw Error("Linha " + (i + 2) + " · " + s);
     };
@@ -132,19 +137,10 @@ export function parseTable(rows: unknown[][], data: Catalog) {
       };
     } else delete p.medicine;
     if (base.kind !== kind) delete p.saleUnit;
-    if (
-      !old &&
-      [...data.products, ...result].some(
-        (x) =>
-          [x.name, x.brand, x.pack, x.flavor, x.porte, x.age]
-            .map(normalize)
-            .join("|") ===
-          [p.name, p.brand, p.pack, p.flavor, p.porte, p.age]
-            .map(normalize)
-            .join("|"),
-      )
-    )
+    const key = signature(p);
+    if (!old && known.has(key))
       bad("Produto já cadastrado. Use o ID para atualizar.");
+    known.add(key);
     result.push(p);
   });
   if (!result.length) throw Error("Planilha vazia.");
@@ -218,6 +214,7 @@ export function Bulk({ data, busy, save }: Props) {
     <details className="panel club batch">
       <summary>Importar e exportar Excel</summary>
       <p>
+        Até {PRODUCT_LIMIT_LABEL} produtos no total. Vagas disponíveis para novos produtos: {MAX_PRODUCTS - data.products.length}. Atualizações por ID não ocupam vagas.
         Use a primeira aba da planilha .xlsx. Preencha Nome e Preço em reais.
         Para Animal use cães, gatos ou ambos. ID vazio cria um produto. Com ID,
         a linha atualiza o cadastro e mantém a foto. Produtos ausentes

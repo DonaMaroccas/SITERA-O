@@ -340,6 +340,8 @@ function Shop({
     update({ ...next, admin: demo ? snap.admin : next.admin });
     return false;
   };
+  const [shown, showMore] = useState(36);
+  useEffect(() => showMore(36), [query, cat, section, brand, pack, flavor, porte, group, age, liked, sort]);
   const visible = data.products.filter(
     (p) =>
       (!section ||
@@ -836,7 +838,7 @@ function Shop({
             </div>
           )}
           <div className="grid">
-            {visible.map((p) => (
+            {visible.slice(0, shown).map((p) => (
               <article key={p.id} className="card">
                 {p.before > 0 && !p.offer && (
                   <span className="badge">
@@ -911,6 +913,11 @@ function Shop({
               </article>
             ))}
           </div>
+          {visible.length > shown && (
+            <button type="button" className="primary" onClick={() => showMore(n => n + 36)}>
+              Ver mais produtos ({shown} de {visible.length})
+            </button>
+          )}
           {!visible.length && (
             <div className="empty">
               <PawPrint size={43} />
