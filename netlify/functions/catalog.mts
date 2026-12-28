@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { loggedIn, fromSite, reply } from "../session";
 import { validate } from "../../src/catalog";
+import { example } from "../../src/demo";
 export const config = { path: "/api/catalog" };
 export default async function catalog(r: Request) {
   const admin = loggedIn(r);
@@ -8,13 +9,21 @@ export default async function catalog(r: Request) {
     const entry = await getStore("pets", {
       consistency: "strong",
     }).getWithMetadata("catalog", { type: "json" });
-    if (entry?.etag && new URL(r.url).searchParams.get("known") === entry.etag)
+    if (entry?.etag && entry.data?.products?.length && new URL(r.url).searchParams.get("known") === entry.etag)
       return reply({ admin, version: entry.etag, unchanged: true });
+    const stored = entry ? validate(entry.data) : null;
+    const seed = validate({
+      ...example,
+      phone: "",
+      products: example.products.map((p) => ({ ...p, createdAt: Date.now() })),
+      options: {
+        ...example.options,
+        notice: "Catálogo de apresentação: produtos e preços demonstrativos.",
+      },
+    });
     return reply({
       admin,
-      data: entry
-        ? validate(entry.data)
-        : validate({ phone: "", products: [] }),
+      data: stored?.products.length ? stored : seed,
       version: entry?.etag || "",
     });
   }

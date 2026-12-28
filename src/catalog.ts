@@ -76,6 +76,8 @@ export type Product = {
   before: number;
   photo: string;
   description: string;
+  createdAt?: number;
+  hidden?: boolean;
 };
 export type SachetPromotion = {
   enabled: boolean;
@@ -218,14 +220,25 @@ export const matches = (
       p.pet !== "caes" ? "gatos gato" : "",
     ].join(" "),
   );
+  const queryParts = normalize(q).split(/\s+/).filter(Boolean);
+  const words = text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const close = (a: string, b: string) => {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length >= b.length) i++;
+      if (b.length >= a.length) j++;
+    }
+    return edits + (i < a.length || j < b.length ? 1 : 0) <= 1;
+  };
   return (
     (!cat ||
       p.kind === cat ||
       p.pet === cat ||
       (p.pet === "ambos" && (cat === "caes" || cat === "gatos"))) &&
-    normalize(q)
-      .split(/\s+/)
-      .every((part) => text.includes(part)) &&
+    queryParts.every((part) => text.includes(part) || (part.length >= 4 && words.some((word) => close(part, word)))) &&
     (!brand || p.brand === brand) &&
     (!pack || p.pack === pack)
   );
@@ -679,6 +692,8 @@ export function validate(value: unknown): Catalog {
       porte: str(p.porte ?? "", 32),
       age: str(p.age ?? "", 32),
       description: str(p.description, 420, !!medicine),
+      ...(Number.isSafeInteger(p.createdAt) && p.createdAt! > 0 ? { createdAt: p.createdAt } : {}),
+      ...(typeof p.hidden === "boolean" ? { hidden: p.hidden } : {}),
     };
   });
   const legacy = (input as Catalog & { sachetPromotion?: SachetPromotion })

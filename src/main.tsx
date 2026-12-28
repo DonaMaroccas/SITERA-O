@@ -156,6 +156,10 @@ function Shop({
   const account = useAccount(flags.accounts),
     member = flags.accounts ? account.profile : undefined;
   const [comparing, compare] = useState(false);
+  const [compareItems, setCompareItems] = useState<Product[]>([]);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guidePet, setGuidePet] = useState<Product["pet"] | "">("");
+  const [guideCategory, setGuideCategory] = useState("");
   useEffect(() => {
     const root = document.body;
     root.style.setProperty("--shop-accent", o.accent);
@@ -344,6 +348,7 @@ function Shop({
   useEffect(() => showMore(36), [query, cat, section, brand, pack, flavor, porte, group, age, liked, sort]);
   const visible = data.products.filter(
     (p) =>
+      !p.hidden &&
       (!section ||
         (section === "kits"
           ? p.kind === "kits"
@@ -611,6 +616,8 @@ function Shop({
                 </button>
               ))}
             <Hero o={o} />
+            <button className="textlink" onClick={() => setGuideOpen(true)}>Me ajuda a escolher</button>
+            {data.products.some((p) => p.createdAt) && <Showcase title="Lançamentos" products={data.products.filter((p) => !p.hidden && p.createdAt).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,10)} view={view} add={(p,n)=>repeat({[p.id]:n})} />}
             {flags.offers && (
               <Showcase
                 title="Ofertas da semana"
@@ -890,6 +897,7 @@ function Shop({
                     </small>
                   )}
                   <Price p={p} />
+                  <button type="button" className="textlink" onClick={() => { setCompareItems((old) => old.some((x) => x.id === p.id) ? old.filter((x) => x.id !== p.id) : [...old.slice(-2), p]); compare(true); }}>Comparar lado a lado</button>
                   {p.medicine?.mode === "ambos" && (
                     <small>
                       Caixa com {p.medicine.count} ·{" "}
@@ -1041,6 +1049,13 @@ function Shop({
       <footer>
         <div className="wrap">
           <Brand />
+          <details className="panel club">
+            <summary>Perguntas frequentes</summary>
+            <details><summary>Como faço um pedido?</summary><p>Monte seu carrinho, revise os dados e finalize pelo WhatsApp. A equipe confirma disponibilidade e combina os detalhes com você.</p></details>
+            <details><summary>Posso retirar na loja?</summary><p>Sim. Escolha retirada no carrinho e selecione a unidade desejada.</p></details>
+            <details><summary>O preço e a entrega ficam confirmados pelo site?</summary><p>O pedido é uma solicitação. A equipe confirma disponibilidade, valor final e entrega pelo WhatsApp.</p></details>
+            <details><summary>Quero sugerir um produto ou melhoria</summary><p>Conte para a equipe:</p><form onSubmit={(e) => { e.preventDefault(); const text = String(new FormData(e.currentTarget).get("suggestion") || "").trim(); const phone = data.phone.replace(/\D/g, ""); if (text) window.open(`https://wa.me/${phone}?text=${encodeURIComponent("Sugestão para o Mercado 2 Pets: " + text)}`, "_blank", "noopener"); }}><textarea name="suggestion" required maxLength={500} placeholder="Sua sugestão"/><button className="secondary">Enviar pelo WhatsApp</button></form></details>
+          </details>
           <small>
             {demo
               ? "Loja de demonstração · Produtos, preços e imagens ilustrativos."
@@ -1069,16 +1084,11 @@ function Shop({
         </button>
       )}
       {comparing && (
-        <Modal title="Compare por quilo" close={() => compare(false)}>
-          <Compare
-            products={data.products}
-            view={(p) => {
-              compare(false);
-              view(p);
-            }}
-          />
+        <Modal title="Comparar produtos" close={() => compare(false)}>
+          {compareItems.length ? <div className="compare-table">{["Produto", "Marca", "Peso/tamanho", "Sabor", "Indicado para", "Preço"].map((label, i) => <div key={label}><b>{label}</b>{compareItems.map((p) => <span key={p.id}>{[p.name, p.brand || "—", p.pack || "—", p.flavor || "—", p.pet === "ambos" ? "Cães e gatos" : p.pet === "caes" ? "Cães" : "Gatos", money(p.price)][i]}</span>)}</div>)}</div> : <Compare products={data.products} view={(p) => { compare(false); view(p); }} />}
         </Modal>
       )}
+      {guideOpen && <Modal title="Me ajuda a escolher" close={() => setGuideOpen(false)}><div className="form"><p>Escolha para quem e em qual categoria você procura. A loja confirma os produtos pelo WhatsApp.</p><label>Pet<select value={guidePet} onChange={(e) => setGuidePet(e.target.value as Product["pet"] | "")}><option value="">Todos</option><option value="caes">Cães</option><option value="gatos">Gatos</option></select></label><label>Categoria<select value={guideCategory} onChange={(e) => setGuideCategory(e.target.value)}><option value="">Qualquer categoria</option>{Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label><div className="mini">{data.products.filter((p) => !p.hidden && (!guidePet || p.pet === guidePet || p.pet === "ambos") && (!guideCategory || p.kind === guideCategory)).slice(0,8).map((p) => <button className="compare-item" key={p.id} onClick={() => { setGuideOpen(false); view(p); }}>{p.brand} {p.name} · {money(p.price)}</button>)}</div></div></Modal>}
       {profile && (
         <AccountPanel
           onRegistered={() => respond(16)}
@@ -1149,6 +1159,8 @@ function Shop({
             <h2>{detail.name}</h2>
             <p>{[detail.pack].filter(Boolean).join(" · ")}</p>
             {detail.description && <p>{detail.description}</p>}
+            <a className="textlink" target="_blank" rel="noreferrer" href={`https://wa.me/${data.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá! Tenho uma dúvida sobre ${detail.brand} ${detail.name} (${detail.pack}). Vocês podem confirmar as informações e disponibilidade?` )}`}>Tirar dúvida sobre este produto no WhatsApp</a>
+            {data.products.filter((p) => !p.hidden && p.id !== detail.id && (p.kind === detail.kind || p.pet === detail.pet)).slice(0,4).length > 0 && <div className="mini"><h3>Produtos parecidos</h3>{data.products.filter((p) => !p.hidden && p.id !== detail.id && (p.kind === detail.kind || p.pet === detail.pet)).slice(0,4).map((p) => <button className="compare-item" key={p.id} onClick={() => view(p)}>{p.brand} {p.name} · {money(p.price)}</button>)}</div>}
             {detail.medicine ? (
               <>
                 <div className="med-info">

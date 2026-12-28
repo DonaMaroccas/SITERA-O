@@ -227,14 +227,14 @@ export function Admin({
       wait(false);
     }
   }
-  const upsert = async (p: Product) => {
+  const upsert = async (p: Product, keepAdding = false) => {
     const old = data.products.find((x) => x.id === p.id);
     const next = data.products.some((x) => x.id === p.id)
       ? data.products.map((x) => (x.id === p.id ? p : x))
       : [p, ...data.products];
     const saved = await save({ ...data, products: next }, "Produto salvo.");
     if (saved) {
-      edit(null);
+      edit(keepAdding ? { ...empty, kind: p.kind, brand: p.brand, pet: p.pet } : null);
       search("");
       if (
         old?.photo &&
@@ -1301,6 +1301,7 @@ export function Admin({
                       {isBulk(p) ? "/kg" : ""}
                     </b>
                     <div className="actions">
+                      <button className="secondary" disabled={busy} onClick={() => save({ ...data, products: data.products.map((item) => item.id === p.id ? { ...item, hidden: !item.hidden } : item) }, p.hidden ? "Produto reativado." : "Produto ocultado.")}>{p.hidden ? "Reativar" : "Ocultar"}</button>
                       <button
                         disabled={busy}
                         className="icon"

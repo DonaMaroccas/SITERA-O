@@ -89,7 +89,7 @@ export function Editor({
 }: {
   initial: Product;
   close: () => void;
-  save: (p: Product) => Promise<boolean>;
+  save: (p: Product, keepAdding?: boolean) => Promise<boolean>;
   busy: boolean;
   error: string;
   customCategories: CategoryOption[];
@@ -103,7 +103,9 @@ export function Editor({
   const [p, set] = useState(initial),
     [selectedPhoto, selectPhoto] = useState<Blob | null>(null),
     [loading, wait] = useState(false),
-    [warning, warn] = useState("");
+    [warning, warn] = useState(""),
+    [keepAdding, setKeepAdding] = useState(false),
+    [showPreviewCard, showPreview] = useState(false);
   const med = p.medicine;
   const input = (
     key: "name" | "brand" | "pack",
@@ -174,7 +176,8 @@ export function Editor({
         price,
         before,
         id: p.id || "p-" + crypto.randomUUID(),
-      });
+        createdAt: p.createdAt || Date.now(),
+      }, keepAdding);
       if (!saved && uploaded) await deletePhoto(uploaded);
     } catch (err) {
       if (uploaded) await deletePhoto(uploaded).catch(() => {});
@@ -188,6 +191,11 @@ export function Editor({
   return (
     <Modal title={p.id ? "Editar produto" : "Novo produto"} close={close}>
       <form className="form edit" onSubmit={submit}>
+        <div className="pair">
+          <label className="med-toggle"><input type="checkbox" checked={keepAdding} onChange={(e) => setKeepAdding(e.target.checked)} /> Salvar e cadastrar o próximo</label>
+          <button type="button" className="secondary" onClick={() => showPreview(!showPreviewCard)}>{showPreviewCard ? "Fechar prévia" : "Ver prévia"}</button>
+        </div>
+        {showPreviewCard && <section className="mini"><Photo item={p} /><b>{p.brand} {p.name}</b><small>{p.pack} · {p.flavor}</small><strong>{(p.price / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong><p>{p.description}</p></section>}
         <div className="upload">
           <Photo item={p} />
           <label className="secondary">
@@ -508,6 +516,7 @@ export function Editor({
         </div>
         <label>
           {med ? "Descrição do medicamento" : "Descrição (opcional)"}
+          {!med && <button type="button" className="secondary" onClick={() => set({ ...p, description: [p.brand, p.name, p.pack, p.flavor && `Sabor ${p.flavor}`, p.porte && `Porte ${p.porte}`, p.age].filter(Boolean).join(" · ").slice(0, 420) })}>Montar descrição curta</button>}
           <textarea
             required={!!med}
             rows={2}

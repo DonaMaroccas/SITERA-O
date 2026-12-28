@@ -12,7 +12,8 @@ import {
   type Catalog,
   type Product,
 } from "./catalog";
-import { empty } from "./Editor";
+import { empty, convert } from "./Editor";
+import { uploadPhoto } from "./api";
 const headers = [
   "ID",
   "Nome",
@@ -149,7 +150,8 @@ export function parseTable(rows: unknown[][], data: Catalog) {
 export function Bulk({ data, busy, save }: Props) {
   const [items, set] = useState<Product[]>([]),
     [error, fail] = useState(""),
-    [working, wait] = useState(false);
+    [working, wait] = useState(false),
+    [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const base = new Map(data.products.map((p) => [p.id, p]));
   const merge = (ps: Product[]) => {
     const byId = new Map(ps.map((p) => [p.id, p]));
@@ -231,6 +233,8 @@ export function Bulk({ data, busy, save }: Props) {
         </button>
       </div>
       <div className="form">
+        <label>Fotos em lote — nomeie cada arquivo com o ID do produto (ex.: p-123.jpg).<input type="file" multiple accept="image/png,image/jpeg,image/webp" disabled={working || busy} onChange={(e) => { setPhotoFiles(Array.from(e.target.files || [])); e.target.value = ""; }} /></label>
+        {photoFiles.length > 0 && <div className="mini"><b>Prévia: {photoFiles.length} arquivo(s)</b>{photoFiles.map((file) => { const id = file.name.replace(/\.[^.]+$/, ""); const product = data.products.find((p) => p.id.toLocaleLowerCase() === id.toLocaleLowerCase()); return <p key={file.name}>{file.name} → {product ? product.name : "ID não encontrado"}</p>; })}<button className="primary" disabled={working || busy} onClick={async () => { wait(true); fail(""); try { const updates: Product[] = []; for (const file of photoFiles) { const id = file.name.replace(/\.[^.]+$/, ""); const product = data.products.find((p) => p.id.toLocaleLowerCase() === id.toLocaleLowerCase()); if (product) updates.push({ ...product, photo: await uploadPhoto(await convert(file)) }); } if (!updates.length) throw Error("Nenhum ID de produto corresponde aos nomes dos arquivos."); if (await save({ ...data, products: data.products.map((p) => updates.find((u) => u.id === p.id) || p) }, `${updates.length} foto(s) adicionada(s).`)) setPhotoFiles([]); } catch (e) { fail(e instanceof Error ? e.message : "Não foi possível enviar as fotos."); } finally { wait(false); } }}>Aplicar fotos correspondentes</button></div>}
         <label>
           Importar Excel (.xlsx)
           <input
